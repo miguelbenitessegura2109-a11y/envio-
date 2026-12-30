@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Next Level Envíos - Sistema de Gestión</title>
+<link rel="icon" type="image/png" href="https://image.qwenlm.ai/public_source/364691a5-69fd-4b4b-bb5b-28a690b56151/10e26bcf5-ae93-4d15-a52f-46c4a9c8b6c7.png">
+<link rel="shortcut icon" type="image/png" href="https://image.qwenlm.ai/public_source/364691a5-69fd-4b4b-bb5b-28a690b56151/10e26bcf5-ae93-4d15-a52f-46c4a9c8b6c7.png">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+body {
+font-family: 'Inter', sans-serif;
+background-color: #f3f4f6;
+}
+.tab-btn.active {
+border-bottom: 2px solid #10b981;
+color: #10b981;
+}
+.fade-in {
+animation: fadeIn 0.3s ease-in-out;
+}
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(5px); }
+to { opacity: 1; transform: translateY(0); }
+}
+::-webkit-scrollbar {
+width: 8px;
+}
+::-webkit-scrollbar-track {
+background: #f1f1f1; 
+}
+::-webkit-scrollbar-thumb {
+background: #cbd5e1; 
+border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+background: #94a3b8; 
+}
+.file-input-wrapper {
+position: relative;
+overflow: hidden;
+display: inline-block;
+}
+.file-input-wrapper input[type=file] {
+position: absolute;
+left: 0;
+top: 0;
+opacity: 0;
+cursor: pointer;
+width: 100%;
+height: 100%;
+}
+.auto-fill-animation {
+animation: highlightFill 0.5s ease-in-out;
+}
+@keyframes highlightFill {
+0% { background-color: #fef3c7; }
+100% { background-color: white; }
+}
+#preview-area {
+background: white;
+border: 2px solid #000;
+padding: 30px;
+max-width: 420px;
+margin: 0 auto;
+}
+#preview-area h2 {
+font-size: 24px;
+font-weight: bold;
+text-align: center;
+margin-bottom: 5px;
+color: #000;
+}
+#preview-area p {
+margin: 3px 0;
+color: #000;
+}
+#preview-area hr {
+border: 1px solid #000;
+margin: 15px 0;
+}
+#preview-area h3 {
+font-size: 12px;
+text-transform: uppercase;
+margin: 10px 0 3px 0;
+color: #000;
+}
+#preview-area .cliente-box {
+border: 2px solid #000;
+padding: 15px;
+margin: 15px 0;
+}
+#preview-area .pedido-box {
+border: 1px dashed #000;
+padding: 10px;
+min-height: 50px;
+margin-top: 10px;
+}
+.agency-tag {
+display: inline-flex;
+align-items: center;
+background: #10b981;
+color: white;
+padding: 4px 12px;
+border-radius: 20px;
+font-size: 12px;
+font-weight: 500;
+margin: 2px;
+}
+</style>
+<style>
+.etq{width:100%;max-width:360px;margin:0 auto;background:#fff;color:#000;border:2px solid #000;border-radius:12px;padding:0 16px;text-align:center;font-family:Inter,Arial,sans-serif;line-height:1.35}
+.etq p,.etq h2{margin:0;overflow-wrap:anywhere}
+.etq .cab{padding:12px 0 10px;border-bottom:1px solid #000;font-size:13px}
+.etq .cab h2{font-size:26px;font-weight:700;text-transform:uppercase}
+.etq .sec{padding:10px 0;border-bottom:1px solid #000}
+.etq .fin{border-bottom:0}
+.etq .qr{display:block;width:120px;height:120px;margin:0 auto}
+.etq .rot{font-size:12px}
+.etq .nom{font-size:26px;font-weight:700}
+.etq .tel{font-size:19px;font-weight:700}
+.etq .dir{font-size:16px}
+.etq .ag{font-size:30px;font-weight:700;line-height:1.15}
+.etq .ent{font-size:15px;font-weight:700}
+.etq .ped{font-size:13px;margin-top:6px;white-space:pre-wrap}
+@media print{body>*:not(#print-container){display:none!important}#print-container{display:block!important}body{background:#fff!important;padding:0!important}@page{margin:8mm}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body class="text-slate-800 h-screen flex flex-col overflow-hidden">
+
+<nav class="bg-white shadow-sm border-b border-slate-200 z-10 no-print">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex justify-between h-16">
+<div class="flex items-center">
+<img src="https://image.qwenlm.ai/public_source/364691a5-69fd-4b4b-bb5b-28a690b56151/18b05a5e9-d920-4b85-b770-d39e14d9f65d.png" alt="Next Level Envíos" class="h-10 w-auto mr-3">
+<span class="font-bold text-xl text-slate-800 hidden sm:block">Sistema de Envíos</span>
+</div>
+<div class="flex items-center space-x-4">
+<button onclick="openTab('formulario')" id="btn-tab-formulario" class="tab-btn active px-3 py-2 text-sm font-medium transition-colors">
+<span class="flex items-center gap-2">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+Nuevo Envío
+</span>
+</button>
+<button onclick="openTab('clientes')" id="btn-tab-clientes" class="tab-btn px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-700 transition-colors">
+<span class="flex items-center gap-2">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+Clientes
+</span>
+</button>
+</div>
+</div>
+</div>
+</nav>
+
+<main class="flex-1 overflow-auto p-4 sm:p-6 lg:p-8 relative">
+<div class="max-w-7xl mx-auto h-full">
+<div id="formulario" class="tab-content active fade-in h-full">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
+<div class="lg:col-span-7 space-y-6 overflow-y-auto pr-2">
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+<div class="flex justify-between items-center mb-4">
+<h3 class="text-lg font-semibold text-slate-800 flex items-center gap-2">
+<svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+Datos de la Empresa
+</h3>
+<button onclick="guardarEmpresa()" class="text-xs bg-emerald-50 text-emerald-600 px-3 py-1 rounded-full hover:bg-emerald-100 transition font-medium">
+Guardar Configuración
+</button>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block text-xs font-medium text-slate-500 mb-1">Nombre Empresa</label>
+<input id="empresaNombre" type="text" class="w-full rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm p-2 border" placeholder="Nombre">
+</div>
+<div>
+<label class="block text-xs font-medium text-slate-500 mb-1">Teléfono</label>
+<input id="empresaTel" type="text" class="w-full rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm p-2 border" placeholder="Teléfono">
+</div>
+<div class="sm:col-span-2">
+<label class="block text-xs font-medium text-slate-500 mb-1">Dirección</label>
+<input id="empresaDir" type="text" class="w-full rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm p-2 border" placeholder="Dirección completa">
+</div>
+</div>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+<h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+<svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+Datos del Cliente
+</h3>
+<div class="space-y-4">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block text-xs font-medium text-slate-500 mb-1">
+Cliente
+<span class="text-emerald-500 text-xs">(Escribe para buscar)</span>
+</label>
+<input id="cliente" list="listaNombres" type="text" oninput="filtrarSugerencias()" onchange="seleccionarCliente()" class="w-full rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm p-2 border" placeholder="Nombre del cliente">
+<datalist id="listaNombres"></datalist>
+</div>
+<div>
+<label class="block text-xs font-medium text-slate-500 mb-1">Teléfono</label>
+<input id="telefono" type="tel" class="w-full rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm p-2 border" placeholder="Teléfono">
+</div>
+</div>
+<div>
+<label class="block text-xs font-medium text-slate-500 mb-1">Dirección de Entrega</label>
+<input id="direccion" type="text" class="w-full rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm p-2 border" placeholder="Calle, número, ciudad...">
+</div>
+<div>
+<label class="block text-xs font-medium text-slate-500 mb-1">Detalle del Pedido</label>
+<textarea id="pedido" rows="3" class="w-full rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm p-2 border" placeholder="Descripción del contenido..."></textarea>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+<div>
+<label class="block text-xs font-medium text-slate-500 mb-1">Agencia de Transporte</label>
+<div class="flex gap-2">
+<select id="agencia" class="flex-1 rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm p-2 border bg-white">
+</select>
+<button onclick="abrirModalAgencia()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-md transition" title="Agregar nueva agencia">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+</button>
+</div>
+<div id="agenciasLista" class="mt-2 flex flex-wrap gap-1"></div>
+</div>
+<div>
+<label class="block text-xs font-medium text-slate-500 mb-1">Tipo de Entrega</label>
+<select id="entrega" class="w-full rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm p-2 border bg-white">
+<option>Retira en agencia</option>
+<option>Entrega a domicilio</option>
+</select>
+</div>
+</div>
+<div class="flex gap-3 pt-4">
+<button onclick="imprimir()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 px-4 rounded-lg shadow-sm transition flex justify-center items-center gap-2">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+Imprimir Etiqueta
+</button>
+<button onclick="nuevaEtiqueta()" class="bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium py-2 px-4 rounded-lg shadow-sm transition">
+Limpiar
+</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="lg:col-span-5 hidden lg:block no-print">
+<div class="sticky top-0">
+<h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">Vista Previa de Etiqueta</h3>
+<div id="preview-area" class="etq">
+<div class="cab"><h2 id="preview_empresa">NEXT LEVEL</h2><p id="preview_tel_empresa"></p><p id="preview_dir_empresa"></p></div>
+<div class="sec"><img class="qr" alt="QR nextlevel.uy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAApQAAAKUAQAAAACStJWRAAAC30lEQVR4nO3dS3LkIAyAYWkqe3yD3P92cALNwmAecndPJxkPeH4tUqZNvrJWlHjYavLTkX79OCmCiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJeY35US91vBeiDHetbz7ovErumJiYmJiTmsGaqD+rqqpZzFfPO1/xnJiYmJiYtzd1j61tigQz1U+zPCht552vfE5MTExMzHuZH6+7iEhSMUkqIuEP9oevkjsmJiYm5kJmyFWRSMjTcr4getf8QmBiYmJi3tsc6yNX/iQVa6qipM8677FK7piYmJiYk5pJm8i/BTPV7aiKwrF34azzRc+JiYmJiXk7s6mPzqudpKfNZ8tIq+SOiYmJiTmP2Z0/CrE7VxRiGXbqfgbJQ9HQr4tVcsfExMTEnMc83V9XR6EcwcoAFOI+bpmkrRut/vJzYmJiYmLe23w8X6f7KFSKH1cplTEql0u8nwETExMT8zthfdQdC+69C6G9W3+r/5YjrpI7JiYmJuY85rh+ZMfsW10hys1uEUmOxSb3JrtlcsfExMTEnMeUs9Io34gitSoyi23NlJv1j1EfYWJiYmJ+Pfx52LJPIa8fdVVR3dTQNoX1I0xMTEzMb4bfX1fexZBn7tJWmtIPQHvnKO3uuz1WyR0TExMTcx5zHI/0aTMPT90ZWW3OKe2xSu6YmJiYmPOY435vt+lbjpm7erfO141Hj0RkndwxMTExMac0dYzt2NQg+Ur1s3/JdzDzH0FaMHdMTExMzH9sdvN1/gPl7YlXaaun7njs1pur5I6JiYmJOa/pqp3yfu9aC9VXe7d3L35OTExMTMz/1BwOHOWDSUn9cdj75Y6JiYmJOYmZjpqpFERuZHrbfC8wMTExMe9tvvg+7LBg5M4f+f+QdXLHxMTExJzH7Maj5CbftN/jYM0Nf1VildwxMTExMecxX3wf9uxM0sPOJVbJHRMTExMTExMTExMTExMTExMTExMTExMTE9PHb4w8H2MPUQQhAAAAAElFTkSuQmCC"><p class="rot">nextlevel.uy</p></div>
+<div class="sec"><p class="rot">Cliente</p><p class="nom" id="preview_cliente"></p><p class="tel" id="preview_tel"></p><p class="dir" id="preview_dir"></p></div>
+<div class="sec fin"><p class="rot">Agencia</p><p class="ag" id="preview_agencia">DAC</p><p class="ent" id="preview_entrega"></p><p class="ped">Pedido: <span id="preview_pedido"></span></p></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="clientes" class="tab-content hidden fade-in h-full">
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col h-full overflow-hidden">
+<div class="p-6 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row justify-between items-center gap-4">
+<div class="relative w-full sm:w-96">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+</div>
+<input id="filtroClientes" type="text" onkeyup="mostrarClientes()" class="block w-full pl-10 pr-3 py-2 border border-slate-300 rounded-md leading-5 bg-white placeholder-slate-500 focus:outline-none focus:placeholder-slate-400 focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm" placeholder="Buscar por nombre, fecha o agencia...">
+</div>
+<div class="flex flex-wrap gap-2">
+<div class="file-input-wrapper">
+<button class="inline-flex items-center px-3 py-2 border border-emerald-300 shadow-sm text-sm leading-4 font-medium rounded-md text-emerald-700 bg-emerald-50 hover:bg-emerald-100 focus:outline-none">
+<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+Importar
+</button>
+<input type="file" id="importFile" accept=".json,.csv" onchange="importarClientes(this)">
+</div>
+<button onclick="exportarJSON()" class="inline-flex items-center px-3 py-2 border border-slate-300 shadow-sm text-sm leading-4 font-medium rounded-md text-slate-700 bg-white hover:bg-slate-50 focus:outline-none">
+<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+JSON
+</button>
+<button onclick="exportarCSV()" class="inline-flex items-center px-3 py-2 border border-slate-300 shadow-sm text-sm leading-4 font-medium rounded-md text-slate-700 bg-white hover:bg-slate-50 focus:outline-none">
+<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+Excel
+</button>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto p-6 bg-slate-50">
+<div class="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+<h4 class="text-sm font-semibold text-blue-800 mb-2">📋 Formato de Importación</h4>
+<p class="text-xs text-blue-600 mb-2"><strong>JSON:</strong> Array de objetos con campos: cliente, telefono, direccion, agencia, entrega, pedido</p>
+<p class="text-xs text-blue-600"><strong>CSV:</strong> Primera fila con encabezados: Fecha,Cliente,Teléfono,Dirección,Agencia,Entrega,Pedido</p>
+</div>
+<h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">Historial de Envíos (<span id="totalClientes">0</span> registros)</h3>
+<div id="listaClientes" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<div id="print-container" style="display: none;">
+<div id="print-label" class="etq">
+<div class="cab"><h2 id="print_empresa">NEXT LEVEL</h2><p id="print_tel_empresa"></p><p id="print_dir_empresa"></p></div>
+<div class="sec"><img class="qr" alt="QR nextlevel.uy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAApQAAAKUAQAAAACStJWRAAAC30lEQVR4nO3dS3LkIAyAYWkqe3yD3P92cALNwmAecndPJxkPeH4tUqZNvrJWlHjYavLTkX79OCmCiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJeY35US91vBeiDHetbz7ovErumJiYmJiTmsGaqD+rqqpZzFfPO1/xnJiYmJiYtzd1j61tigQz1U+zPCht552vfE5MTExMzHuZH6+7iEhSMUkqIuEP9oevkjsmJiYm5kJmyFWRSMjTcr4getf8QmBiYmJi3tsc6yNX/iQVa6qipM8677FK7piYmJiYk5pJm8i/BTPV7aiKwrF34azzRc+JiYmJiXk7s6mPzqudpKfNZ8tIq+SOiYmJiTmP2Z0/CrE7VxRiGXbqfgbJQ9HQr4tVcsfExMTEnMc83V9XR6EcwcoAFOI+bpmkrRut/vJzYmJiYmLe23w8X6f7KFSKH1cplTEql0u8nwETExMT8zthfdQdC+69C6G9W3+r/5YjrpI7JiYmJuY85rh+ZMfsW10hys1uEUmOxSb3JrtlcsfExMTEnMeUs9Io34gitSoyi23NlJv1j1EfYWJiYmJ+Pfx52LJPIa8fdVVR3dTQNoX1I0xMTEzMb4bfX1fexZBn7tJWmtIPQHvnKO3uuz1WyR0TExMTcx5zHI/0aTMPT90ZWW3OKe2xSu6YmJiYmPOY435vt+lbjpm7erfO141Hj0RkndwxMTExMac0dYzt2NQg+Ur1s3/JdzDzH0FaMHdMTExMzH9sdvN1/gPl7YlXaaun7njs1pur5I6JiYmJOa/pqp3yfu9aC9VXe7d3L35OTExMTMz/1BwOHOWDSUn9cdj75Y6JiYmJOYmZjpqpFERuZHrbfC8wMTExMe9tvvg+7LBg5M4f+f+QdXLHxMTExJzH7Maj5CbftN/jYM0Nf1VildwxMTExMecxX3wf9uxM0sPOJVbJHRMTExMTExMTExMTExMTExMTExMTExMTE9PHb4w8H2MPUQQhAAAAAElFTkSuQmCC"><p class="rot">nextlevel.uy</p></div>
+<div class="sec"><p class="rot">Cliente</p><p class="nom" id="print_cliente"></p><p class="tel" id="print_tel"></p><p class="dir" id="print_dir"></p></div>
+<div class="sec fin"><p class="rot">Agencia</p><p class="ag" id="print_agencia">DAC</p><p class="ent" id="print_entrega"></p><p class="ped">Pedido: <span id="print_pedido"></span></p><p class="rot" id="print_fecha"></p></div>
+</div>
+</div>
+
+<!-- Modal Agregar Agencia -->
+<div id="modalAgencia" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 no-print">
+<div class="bg-white rounded-xl shadow-xl p-6 max-w-md w-full mx-4">
+<h3 class="text-lg font-semibold text-slate-800 mb-4">➕ Agregar Nueva Agencia</h3>
+<p class="text-sm text-slate-600 mb-4">La agencia se guardará permanentemente y estará disponible para todos los futuros envíos.</p>
+<input id="nuevaAgenciaInput" type="text" class="w-full rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm p-2 border mb-4" placeholder="Nombre de la agencia">
+<div class="flex gap-3 justify-end">
+<button onclick="cerrarModalAgencia()" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 transition">Cancelar</button>
+<button onclick="agregarAgencia()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition">Agregar</button>
+</div>
+</div>
+</div>
+
+<div id="importModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 no-print">
+<div class="bg-white rounded-xl shadow-xl p-6 max-w-md w-full mx-4">
+<h3 class="text-lg font-semibold text-slate-800 mb-4">Importar Clientes</h3>
+<p id="importStatus" class="text-sm text-slate-600 mb-4"></p>
+<div class="flex gap-3 justify-end">
+<button onclick="closeImportModal()" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 transition">Cerrar</button>
+<button onclick="confirmarImportacion()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition">Confirmar</button>
+</div>
+</div>
+</div>
+
+<div id="login" class="no-print" style="position:fixed;inset:0;z-index:100;background:#f1f5f9;display:flex;align-items:center;justify-content:center;padding:16px">
+<form onsubmit="entrar(event)" class="bg-white p-6 rounded-lg shadow-lg w-full max-w-sm space-y-3">
+<h2 class="text-lg font-semibold text-slate-800">Next Level Envíos</h2>
+<input id="loginEmail" type="email" required placeholder="Correo" autocomplete="username" class="w-full border border-slate-300 rounded-md px-3 py-2">
+<input id="loginPass" type="password" required placeholder="Contraseña" autocomplete="current-password" class="w-full border border-slate-300 rounded-md px-3 py-2">
+<button class="w-full bg-emerald-600 text-white rounded-lg py-2">Entrar</button>
+<p id="loginError" class="text-sm text-red-600"></p>
+</form></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ====== COMPLETA ESTOS DOS DATOS (Supabase > Project Settings > API Keys) ======
+const SUPABASE_URL = "https://mdnbwjavhtpiwyvnybci.supabase.co";
+const SUPABASE_KEY = "sb_publishable_60zcBe9in99CrJo7sf5Btw_VaczVxlX";
+// ==============================================================================
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const CAMPOS = ["id","fecha","cliente","telefono","direccion","pedido","agencia","entrega"];
+let cola = Promise.resolve(), pendientes = 0;
+
+function guardarDatos(clave, valor) {
+  const antes = clave === "clientes" ? JSON.parse(localStorage.getItem(clave) || "[]") : null;
+  let tarea;
+  if (clave === "clientes") {
+    const lista = JSON.parse(valor);
+    lista.forEach(c => { if (!c.id) c.id = crypto.randomUUID(); });
+    const previos = new Map((antes || []).map(c => [c.id, JSON.stringify(c)]));
+    const cambios = lista.filter(c => previos.get(c.id) !== JSON.stringify(c))
+      .map(c => Object.fromEntries(CAMPOS.map(k => [k, c[k] ?? ""])));
+    const ids = new Set(lista.map(c => c.id));
+    const borrados = [...previos.keys()].filter(id => !ids.has(id));
+    valor = JSON.stringify(lista);
+    tarea = async () => {
+      if (cambios.length) revisar(await db.from("clientes").upsert(cambios));
+      for (const id of borrados) revisar(await db.from("clientes").delete().eq("id", id));
+    };
+  } else {
+    tarea = async () => revisar(await db.from("ajustes").upsert({ clave, valor }));
+  }
+  localStorage.setItem(clave, valor);
+  pendientes++;
+  cola = cola.then(tarea)
+    .catch(e => alert("NO se guardó en la nube: " + e.message + "\nRevisa internet y vuelve a intentarlo."))
+    .finally(() => pendientes--);
+}
+function revisar(r) { if (r.error) throw r.error; return r.data; }
+
+async function cargarNube() {
+  await cola;
+  try {
+    let todos = [];
+    for (let i = 0; ; i += 1000) {
+      const parte = revisar(await db.from("clientes").select(CAMPOS.join(",")).order("creado").order("id").range(i, i + 999));
+      todos = todos.concat(parte);
+      if (parte.length < 1000) break;
+    }
+    const ajustes = revisar(await db.from("ajustes").select("clave,valor"));
+    if (pendientes) return;
+    localStorage.setItem("clientes", JSON.stringify(todos));
+    ajustes.forEach(a => localStorage.setItem(a.clave, a.valor));
+    ajustes.forEach(a => { const el = document.getElementById(a.clave); if (el && el !== document.activeElement) el.value = a.valor; });
+    const sel = document.getElementById("agencia"), elegida = sel.value;
+    cargarAgencias(); if (elegida) sel.value = elegida;
+    actualizarAutocomplete(); mostrarClientes(); actualizarVistaPrevia();
+  } catch (e) { alert("No se pudieron cargar los datos: " + e.message); }
+}
+
+async function entrar(ev) {
+  ev.preventDefault();
+  const { error } = await db.auth.signInWithPassword({ email: loginEmail.value, password: loginPass.value });
+  if (error) { loginError.textContent = "No se pudo entrar: " + error.message; return; }
+  abrir();
+}
+async function abrir() { document.getElementById("login").style.display = "none"; await cargarNube(); }
+db.auth.getSession().then(({ data }) => { if (data.session) abrir(); });
+window.addEventListener("focus", () => { if (document.getElementById("login").style.display === "none") cargarNube(); });
+</script>
+<script>
+let password = "1234";
+let editIndex = null;
+let clientesData = [];
+let pendingImport = null;
+
+const agenciasPorDefecto = [
+"DAC", "COT", "CUT", "NÚÑEZ", "INTERTUR", "EGA", 
+"TURIL", "NOSSAR", "TURISMAR", "NORTEÑO", "COPAY", "De Punta"
+];
+
+function openTab(tabName) {
+document.querySelectorAll('.tab-content').forEach(el => {
+el.classList.add('hidden');
+el.classList.remove('active');
+});
+const target = document.getElementById(tabName);
+target.classList.remove('hidden');
+target.classList.add('active');
+document.querySelectorAll('.tab-btn').forEach(btn => {
+btn.classList.remove('active', 'text-emerald-600', 'border-emerald-600');
+btn.classList.add('text-slate-500');
+});
+const activeBtn = document.getElementById('btn-tab-' + tabName);
+activeBtn.classList.add('active');
+activeBtn.classList.remove('text-slate-500');
+}
+
+window.onload = function() {
+document.getElementById("empresaNombre").value = localStorage.getItem("empresaNombre") || "NEXT LEVEL";
+document.getElementById("empresaTel").value = localStorage.getItem("empresaTel") || "095099912";
+document.getElementById("empresaDir").value = localStorage.getItem("empresaDir") || "";
+cargarAgencias();
+actualizarAutocomplete();
+mostrarClientes();
+actualizarVistaPrevia();
+}
+
+function guardarEmpresa() {
+const nombre = document.getElementById("empresaNombre").value;
+const tel = document.getElementById("empresaTel").value;
+const dir = document.getElementById("empresaDir").value;
+if(!nombre || !tel || !dir){
+alert("Por favor completa todos los datos de la empresa");
+return;
+}
+guardarDatos("empresaNombre", nombre);
+guardarDatos("empresaTel", tel);
+guardarDatos("empresaDir", dir);
+actualizarVistaPrevia();
+alert("Datos de la empresa guardados correctamente");
+}
+
+function nuevaEtiqueta() {
+document.getElementById("cliente").value = "";
+document.getElementById("telefono").value = "";
+document.getElementById("direccion").value = "";
+document.getElementById("pedido").value = "";
+document.getElementById("agencia").selectedIndex = 0;
+document.getElementById("entrega").selectedIndex = 0;
+editIndex = null;
+actualizarVistaPrevia();
+}
+
+function actualizarVistaPrevia() {
+const empresaNombre = document.getElementById("empresaNombre").value || "NEXT LEVEL";
+const empresaTel = document.getElementById("empresaTel").value || "000000000";
+const empresaDir = document.getElementById("empresaDir").value || "Dirección de la empresa";
+const cliente = document.getElementById("cliente").value || "Nombre Cliente";
+const telefono = document.getElementById("telefono").value || "00000000";
+const direccion = document.getElementById("direccion").value || "Dirección completa";
+const pedido = document.getElementById("pedido").value || "Detalle del pedido...";
+const agencia = document.getElementById("agencia").value;
+const entrega = document.getElementById("entrega").value;
+document.getElementById("preview_empresa").innerText = empresaNombre;
+document.getElementById("preview_tel_empresa").innerText = "Tel: " + empresaTel;
+document.getElementById("preview_dir_empresa").innerText = empresaDir;
+document.getElementById("preview_cliente").innerText = cliente;
+document.getElementById("preview_tel").innerText = telefono;
+document.getElementById("preview_dir").innerText = direccion;
+document.getElementById("preview_pedido").innerText = pedido;
+document.getElementById("preview_agencia").innerText = agencia;
+document.getElementById("preview_entrega").innerText = entrega;
+document.getElementById("print_empresa").innerText = empresaNombre;
+document.getElementById("print_tel_empresa").innerHTML = "<strong>Tel:</strong> " + empresaTel;
+document.getElementById("print_dir_empresa").innerText = empresaDir;
+document.getElementById("print_cliente").innerText = cliente;
+document.getElementById("print_tel").innerText = telefono;
+document.getElementById("print_dir").innerText = direccion;
+document.getElementById("print_pedido").innerText = pedido;
+document.getElementById("print_agencia").innerText = agencia;
+document.getElementById("print_entrega").innerText = entrega;
+document.getElementById("print_fecha").innerText = new Date().toLocaleString();
+}
+
+function imprimir() {
+const empresaNombre = document.getElementById("empresaNombre").value;
+const empresaTel = document.getElementById("empresaTel").value;
+const empresaDir = document.getElementById("empresaDir").value;
+const cliente = document.getElementById("cliente").value;
+const telefono = document.getElementById("telefono").value;
+const direccion = document.getElementById("direccion").value;
+const pedido = document.getElementById("pedido").value;
+const agencia = document.getElementById("agencia").value;
+const entrega = document.getElementById("entrega").value;
+if(!empresaNombre || !empresaTel || !empresaDir){
+alert("Faltan datos de la empresa. Por favor configúralos arriba.");
+return;
+}
+if(!cliente || !telefono || !direccion || !pedido){
+alert("Completa todos los campos del cliente");
+return;
+}
+actualizarVistaPrevia();
+setTimeout(() => {
+window.print();
+guardarCliente(cliente, telefono, direccion, pedido, agencia, entrega);
+}, 100);
+}
+
+// ============ FUNCIÓN MODIFICADA - CLIENTE ÚNICO ============
+function guardarCliente(c, t, d, p, a, e) {
+let clientes = JSON.parse(localStorage.getItem("clientes") || "[]");
+const fecha = new Date().toLocaleString();
+
+// Buscar si ya existe un cliente con el mismo nombre y teléfono
+const clienteExistente = clientes.findIndex(cliente => 
+    cliente.cliente.toLowerCase().trim() === c.toLowerCase().trim() && 
+    cliente.telefono === t
+);
+
+if(clienteExistente !== -1) {
+    // Cliente ya existe - ACTUALIZAR en lugar de duplicar
+    clientes[clienteExistente] = {
+        ...clientes[clienteExistente],
+        fecha: fecha,
+        direccion: d,
+        pedido: p,
+        agencia: a,
+        entrega: e
+    };
+    guardarDatos("clientes", JSON.stringify(clientes));
+    actualizarAutocomplete();
+    mostrarClientes();
+    mostrarNotificacion("Cliente actualizado correctamente (ya existía en la base de datos)");
+} else {
+    // Cliente nuevo - CREAR registro
+    clientes.push({fecha, cliente:c, telefono:t, direccion:d, pedido:p, agencia:a, entrega:e});
+    guardarDatos("clientes", JSON.stringify(clientes));
+    actualizarAutocomplete();
+    mostrarClientes();
+    mostrarNotificacion("Cliente guardado correctamente");
+}
+}
+// ============================================================
+
+// ============ FUNCIONES DE AGENCIAS ============
+function cargarAgencias() {
+let agenciasPersonalizadas = JSON.parse(localStorage.getItem("agenciasPersonalizadas") || "[]");
+let todasLasAgencias = [...agenciasPorDefecto, ...agenciasPersonalizadas];
+
+let select = document.getElementById("agencia");
+select.innerHTML = "";
+
+todasLasAgencias.forEach(agencia => {
+let option = document.createElement("option");
+option.value = agencia;
+option.innerText = agencia;
+select.appendChild(option);
+});
+
+mostrarListaAgencias(agenciasPersonalizadas);
+}
+
+function mostrarListaAgencias(agenciasPersonalizadas) {
+let container = document.getElementById("agenciasLista");
+container.innerHTML = "";
+
+if(agenciasPersonalizadas.length > 0) {
+let label = document.createElement("span");
+label.className = "text-xs text-slate-500 mr-2";
+label.innerText = "Agencias personalizadas:";
+container.appendChild(label);
+
+agenciasPersonalizadas.forEach(agencia => {
+let tag = document.createElement("div");
+tag.className = "agency-tag";
+tag.innerHTML = `<span>✓ ${agencia}</span>`;
+container.appendChild(tag);
+});
+}
+}
+
+function abrirModalAgencia() {
+document.getElementById("nuevaAgenciaInput").value = "";
+document.getElementById("modalAgencia").classList.remove("hidden");
+document.getElementById("modalAgencia").classList.add("flex");
+document.getElementById("nuevaAgenciaInput").focus();
+}
+
+function cerrarModalAgencia() {
+document.getElementById("modalAgencia").classList.add("hidden");
+document.getElementById("modalAgencia").classList.remove("flex");
+}
+
+function agregarAgencia() {
+let nuevaAgencia = document.getElementById("nuevaAgenciaInput").value.trim().toUpperCase();
+
+if(!nuevaAgencia) {
+alert("Por favor ingresa un nombre para la agencia");
+return;
+}
+
+let agenciasPersonalizadas = JSON.parse(localStorage.getItem("agenciasPersonalizadas") || "[]");
+
+let todasLasAgencias = [...agenciasPorDefecto, ...agenciasPersonalizadas];
+if(todasLasAgencias.some(a => a.toUpperCase() === nuevaAgencia)) {
+alert("Esta agencia ya existe en la lista");
+return;
+}
+
+agenciasPersonalizadas.push(nuevaAgencia);
+guardarDatos("agenciasPersonalizadas", JSON.stringify(agenciasPersonalizadas));
+
+cargarAgencias();
+cerrarModalAgencia();
+mostrarNotificacion("Agencia '" + nuevaAgencia + "' agregada permanentemente");
+}
+// ================================================
+
+function actualizarAutocomplete() {
+clientesData = JSON.parse(localStorage.getItem("clientes") || "[]");
+let datalist = document.getElementById("listaNombres");
+datalist.innerHTML = "";
+let clientesUnicos = {};
+clientesData.forEach((c, index) => {
+const key = c.cliente.toLowerCase().trim();
+if(!clientesUnicos[key] || new Date(c.fecha) > new Date(clientesUnicos[key].fecha)) {
+clientesUnicos[key] = c;
+}
+});
+Object.values(clientesUnicos).forEach((c, index) => {
+let option = document.createElement("option");
+option.value = c.cliente;
+option.setAttribute('data-telefono', c.telefono || '');
+option.setAttribute('data-direccion', c.direccion || '');
+option.setAttribute('data-agencia', c.agencia || 'DAC');
+option.setAttribute('data-entrega', c.entrega || 'Retira en agencia');
+option.setAttribute('data-pedido', c.pedido || '');
+datalist.appendChild(option);
+});
+}
+
+function filtrarSugerencias() {
+const input = document.getElementById("cliente").value.toLowerCase();
+const datalist = document.getElementById("listaNombres");
+datalist.innerHTML = "";
+let clientesUnicos = {};
+clientesData.forEach((c, index) => {
+const key = c.cliente.toLowerCase().trim();
+if(!clientesUnicos[key] || new Date(c.fecha) > new Date(clientesUnicos[key].fecha)) {
+clientesUnicos[key] = c;
+}
+});
+Object.values(clientesUnicos).forEach((c, index) => {
+const searchText = `${c.cliente} ${c.telefono} ${c.direccion}`.toLowerCase();
+if(input === "" || searchText.includes(input)) {
+let option = document.createElement("option");
+option.value = c.cliente;
+option.setAttribute('data-telefono', c.telefono || '');
+option.setAttribute('data-direccion', c.direccion || '');
+option.setAttribute('data-agencia', c.agencia || 'DAC');
+option.setAttribute('data-entrega', c.entrega || 'Retira en agencia');
+option.setAttribute('data-pedido', c.pedido || '');
+datalist.appendChild(option);
+}
+});
+}
+
+function seleccionarCliente() {
+const inputValue = document.getElementById("cliente").value.trim();
+if(!inputValue) return;
+const datalist = document.getElementById("listaNombres");
+const options = datalist.querySelectorAll('option');
+for(let option of options) {
+if(option.value.toLowerCase() === inputValue.toLowerCase()) {
+const telefono = option.getAttribute('data-telefono') || '';
+const direccion = option.getAttribute('data-direccion') || '';
+const agencia = option.getAttribute('data-agencia') || 'DAC';
+const entrega = option.getAttribute('data-entrega') || 'Retira en agencia';
+const pedido = option.getAttribute('data-pedido') || '';
+document.getElementById("cliente").value = inputValue;
+document.getElementById("telefono").value = telefono;
+document.getElementById("direccion").value = direccion;
+document.getElementById("pedido").value = pedido;
+const agenciaSelect = document.getElementById("agencia");
+for(let i = 0; i < agenciaSelect.options.length; i++) {
+if(agenciaSelect.options[i].value === agencia) {
+agenciaSelect.selectedIndex = i;
+break;
+}
+}
+const entregaSelect = document.getElementById("entrega");
+for(let i = 0; i < entregaSelect.options.length; i++) {
+if(entregaSelect.options[i].value === entrega) {
+entregaSelect.selectedIndex = i;
+break;
+}
+}
+actualizarVistaPrevia();
+mostrarNotificacion("Datos del cliente cargados automáticamente");
+break;
+}
+}
+}
+
+function mostrarNotificacion(mensaje) {
+const toast = document.createElement('div');
+toast.className = 'fixed bottom-4 right-4 bg-emerald-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 fade-in no-print';
+toast.innerHTML = `
+<div class="flex items-center gap-2">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+<span>${mensaje}</span>
+</div>
+`;
+document.body.appendChild(toast);
+setTimeout(() => {
+toast.style.opacity = '0';
+setTimeout(() => toast.remove(), 300);
+}, 2000);
+}
+
+function mostrarClientes() {
+let filtro = document.getElementById("filtroClientes").value.toLowerCase();
+let clientes = JSON.parse(localStorage.getItem("clientes") || "[]");
+let div = document.getElementById("listaClientes");
+div.innerHTML = "";
+document.getElementById("totalClientes").innerText = clientes.length;
+if(clientes.length === 0) {
+div.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400">No hay registros aún.</div>`;
+return;
+}
+clientes.forEach((c, i) => {
+if(filtro && !(
+c.cliente.toLowerCase().includes(filtro) ||
+c.fecha.toLowerCase().includes(filtro) ||
+c.agencia.toLowerCase().includes(filtro) ||
+c.telefono.includes(filtro)
+)) return;
+div.innerHTML += `
+<div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition">
+<div class="flex justify-between items-start mb-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800">
+${c.agencia}
+</span>
+<span class="text-xs text-slate-400">${c.fecha}</span>
+</div>
+<h4 class="font-bold text-slate-800 text-lg">${c.cliente}</h4>
+<p class="text-sm text-slate-600 mb-1 truncate">${c.direccion}</p>
+<p class="text-sm text-slate-500 mb-3">${c.telefono}</p>
+<div class="flex gap-2 mt-3 pt-3 border-t border-slate-100">
+<button onclick="editarCliente(${i})" class="flex-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 rounded transition">Editar</button>
+<button onclick="eliminarCliente(${i})" class="flex-1 text-xs bg-red-50 hover:bg-red-100 text-red-600 py-1.5 rounded transition">Eliminar</button>
+</div>
+</div>`;
+});
+}
+
+function editarCliente(i) {
+let pass = prompt("Ingrese contraseña para editar:");
+if(pass !== password) {
+if(pass !== null) alert("Contraseña incorrecta");
+return;
+}
+let clientes = JSON.parse(localStorage.getItem("clientes"));
+let c = clientes[i];
+openTab('formulario');
+document.getElementById("cliente").value = c.cliente;
+document.getElementById("telefono").value = c.telefono;
+document.getElementById("direccion").value = c.direccion;
+document.getElementById("pedido").value = c.pedido;
+document.getElementById("agencia").value = c.agencia;
+document.getElementById("entrega").value = c.entrega;
+editIndex = i;
+actualizarVistaPrevia();
+window.scrollTo(0,0);
+}
+
+function eliminarCliente(i) {
+let pass = prompt("Ingrese contraseña para eliminar:");
+if(pass !== password) {
+if(pass !== null) alert("Contraseña incorrecta");
+return;
+}
+if(!confirm("¿Estás seguro de eliminar este registro?")) return;
+let clientes = JSON.parse(localStorage.getItem("clientes"));
+clientes.splice(i, 1);
+guardarDatos("clientes", JSON.stringify(clientes));
+actualizarAutocomplete();
+mostrarClientes();
+}
+
+function importarClientes(input) {
+const file = input.files[0];
+if(!file) return;
+const reader = new FileReader();
+const extension = file.name.split('.').pop().toLowerCase();
+reader.onload = function(e) {
+try {
+let nuevosClientes = [];
+if(extension === 'json') {
+nuevosClientes = JSON.parse(e.target.result);
+if(!Array.isArray(nuevosClientes)) {
+alert("El archivo JSON debe contener un array de clientes");
+return;
+}
+} else if(extension === 'csv') {
+nuevosClientes = parseCSV(e.target.result);
+}
+nuevosClientes = nuevosClientes.map(c => ({
+fecha: c.fecha || new Date().toLocaleString(),
+cliente: c.cliente || c.Cliente || c.NOMBRE || '',
+telefono: c.telefono || c.Telefono || c.TELEFONO || c.tel || '',
+direccion: c.direccion || c.Direccion || c.DIRECCION || c.dir || '',
+agencia: c.agencia || c.Agencia || c.AGENCIA || 'DAC',
+entrega: c.entrega || c.Entrega || c.ENTREGA || 'Retira en agencia',
+pedido: c.pedido || c.Pedido || c.PEDIDO || ''
+})).filter(c => c.cliente !== '');
+if(nuevosClientes.length === 0) {
+alert("No se encontraron clientes válidos en el archivo");
+return;
+}
+pendingImport = nuevosClientes;
+document.getElementById("importStatus").innerHTML = `
+<p class="mb-2">Se encontraron <strong>${nuevosClientes.length}</strong> clientes para importar.</p>
+<p class="text-xs text-slate-500">Los clientes se agregarán al historial existente.</p>
+`;
+document.getElementById("importModal").classList.remove('hidden');
+document.getElementById("importModal").classList.add('flex');
+} catch(err) {
+alert("Error al leer el archivo: " + err.message);
+}
+};
+reader.readAsText(file);
+input.value = '';
+}
+
+function parseCSV(csvText) {
+const lines = csvText.trim().split('\n');
+if(lines.length < 2) return [];
+const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+const clientes = [];
+for(let i = 1; i < lines.length; i++) {
+const values = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(v => v.trim().replace(/^"|"$/g, ''));
+const cliente = {};
+headers.forEach((header, index) => {
+const normalizedHeader = header.toLowerCase().replace(/_/g, '');
+if(normalizedHeader.includes('fecha')) cliente.fecha = values[index];
+else if(normalizedHeader.includes('cliente') || normalizedHeader.includes('nombre')) cliente.cliente = values[index];
+else if(normalizedHeader.includes('telefono') || normalizedHeader.includes('tel')) cliente.telefono = values[index];
+else if(normalizedHeader.includes('direccion') || normalizedHeader.includes('dir')) cliente.direccion = values[index];
+else if(normalizedHeader.includes('agencia')) cliente.agencia = values[index];
+else if(normalizedHeader.includes('entrega')) cliente.entrega = values[index];
+else if(normalizedHeader.includes('pedido')) cliente.pedido = values[index];
+});
+if(cliente.cliente) clientes.push(cliente);
+}
+return clientes;
+}
+
+function closeImportModal() {
+document.getElementById("importModal").classList.add('hidden');
+document.getElementById("importModal").classList.remove('flex');
+pendingImport = null;
+}
+
+function confirmarImportacion() {
+if(!pendingImport || pendingImport.length === 0) return;
+let clientesExistentes = JSON.parse(localStorage.getItem("clientes") || "[]");
+let nuevosCount = 0;
+let actualizadosCount = 0;
+pendingImport.forEach(nuevo => {
+const existeIndex = clientesExistentes.findIndex(c =>
+c.cliente.toLowerCase() === nuevo.cliente.toLowerCase() && c.telefono === nuevo.telefono
+);
+if(existeIndex !== -1) {
+// Actualizar existente
+clientesExistentes[existeIndex] = {
+...clientesExistentes[existeIndex],
+...nuevo
+};
+actualizadosCount++;
+} else {
+// Crear nuevo
+clientesExistentes.push(nuevo);
+nuevosCount++;
+}
+});
+guardarDatos("clientes", JSON.stringify(clientesExistentes));
+alert(`Importación completada!\n\n${nuevosCount} clientes nuevos agregados.\n${actualizadosCount} clientes actualizados.`);
+closeImportModal();
+actualizarAutocomplete();
+mostrarClientes();
+}
+
+function exportarJSON() {
+let clientes = JSON.parse(localStorage.getItem("clientes") || "[]");
+if(clientes.length === 0) { alert("No hay datos para exportar"); return; }
+let dataStr = "text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(clientes, null, 2));
+let dlAnchorElem = document.createElement('a');
+dlAnchorElem.setAttribute("href", dataStr);
+dlAnchorElem.setAttribute("download", "next_level_historial.json");
+dlAnchorElem.click();
+}
+
+function exportarCSV() {
+const clientes = JSON.parse(localStorage.getItem("clientes") || "[]");
+if(clientes.length === 0) { alert("No hay datos para exportar"); return; }
+const filas = clientes.map(c => ({ "Fecha": c.fecha || "", "Cliente": c.cliente || "", "Teléfono": c.telefono || "", "Dirección": c.direccion || "", "Agencia": c.agencia || "", "Entrega": c.entrega || "", "Pedido": c.pedido || "" }));
+const hoja = XLSX.utils.json_to_sheet(filas);
+hoja["!cols"] = [20,28,14,36,14,20,36].map(wch => ({ wch }));
+const libro = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(libro, hoja, "Clientes");
+XLSX.writeFile(libro, "next_level_clientes.xlsx");
+}
+
+['cliente', 'telefono', 'direccion', 'pedido', 'agencia', 'entrega', 'empresaNombre', 'empresaTel', 'empresaDir'].forEach(id => {
+const el = document.getElementById(id);
+if(el) {
+el.addEventListener('input', actualizarVistaPrevia);
+el.addEventListener('change', actualizarVistaPrevia);
+}
+});
+
+document.getElementById("nuevaAgenciaInput").addEventListener("keypress", function(e) {
+if(e.key === "Enter") {
+agregarAgencia();
+}
+});
+</script>
+</body>
+</html>
